@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.e2e-worker.alive
+*.egg-info/
+dist/
+build/
+
+# Node (dashboard)
+node_modules/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Local-only notes and working files
+docs/
+.superpowers/
+
+# Playwright
+test-results/
+playwright-report/
+
+# The demo login that ./demo.sh up copies out of the stack
+deploy/demo/demo-login.txt
+
+# Acceptance run reports (scripts/acceptance/fresh_install.py)
+acceptance-reports/

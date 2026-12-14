@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --app-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-6: oklch(0.627 0.265 303.9);
+  --chart-7: oklch(0.645 0.246 16.439);
+  --chart-8: oklch(0.696 0.17 162.48);
+
+  --kind-agent: oklch(0.623 0.214 259.815);
+  --kind-model: oklch(0.627 0.265 303.9);
+  --kind-tool: oklch(0.723 0.219 149.579);
+  --kind-other: oklch(0.708 0 0);
+
+  --status-running: oklch(0.623 0.214 259.815);
+  --status-succeeded: oklch(0.723 0.219 149.579);
+  --status-failed: oklch(0.577 0.245 27.325);
+  --status-stopped: oklch(0.769 0.188 70.08);
+  --status-abandoned: oklch(0.556 0 0);
+
+  --agent-running: oklch(0.623 0.214 259.815);
+  --agent-idle: oklch(0.723 0.219 149.579);
+  --agent-quiet: oklch(0.708 0 0);
+
+  --live-on: oklch(0.723 0.219 149.579);
+  --live-reconnecting: oklch(0.769 0.188 70.08);
+  --live-off: oklch(0.708 0 0);
+
+  --usage-spent: oklch(0.623 0.214 259.815);
+  --usage-reserved: oklch(0.623 0.214 259.815 / 45%);
+  --severity-info: oklch(0.623 0.214 259.815);
+  --severity-warning: oklch(0.769 0.188 70.08);
+  --severity-critical: oklch(0.577 0.245 27.325);
+
+  --qr-dark: oklch(0.145 0 0);
+  --qr-light: oklch(1 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-6: oklch(0.6 0.118 184.704);
+  --chart-7: oklch(0.828 0.189 84.429);
+  --chart-8: oklch(0.646 0.222 41.116);
+
+  --kind-other: oklch(0.556 0 0);
+  --status-abandoned: oklch(0.708 0 0);
+  --agent-quiet: oklch(0.556 0 0);
+  --live-off: oklch(0.556 0 0);
+
+  --usage-spent: oklch(0.707 0.165 254.624);
+  --usage-reserved: oklch(0.707 0.165 254.624 / 45%);
+  --severity-info: oklch(0.707 0.165 254.624);
+  --severity-warning: oklch(0.828 0.189 84.429);
+  --severity-critical: oklch(0.704 0.191 22.216);
+}
+
+@theme inline {
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-qr-dark: var(--qr-dark);
+  --color-qr-light: var(--qr-light);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  --color-kind-agent: var(--kind-agent);
+  --color-kind-model: var(--kind-model);
+  --color-kind-tool: var(--kind-tool);
+  --color-kind-other: var(--kind-other);
+
+  --color-status-running: var(--status-running);
+  --color-status-succeeded: var(--status-succeeded);
+  --color-status-failed: var(--status-failed);
+  --color-status-stopped: var(--status-stopped);
+  --color-status-abandoned: var(--status-abandoned);
+
+  --color-agent-running: var(--agent-running);
+  --color-agent-idle: var(--agent-idle);
+  --color-agent-quiet: var(--agent-quiet);
+  --color-health-healthy: var(--agent-idle);
+  --color-health-stuck: var(--severity-warning);
+  --color-health-dead: var(--severity-critical);
+  --color-health-stopped: var(--agent-quiet);
+
+  --color-live-on: var(--live-on);
+  --color-live-reconnecting: var(--live-reconnecting);
+  --color-live-off: var(--live-off);
+
+  --color-usage-spent: var(--usage-spent);
+  --color-usage-reserved: var(--usage-reserved);
+  --color-severity-info: var(--severity-info);
+  --color-severity-warning: var(--severity-warning);
+  --color-severity-critical: var(--severity-critical);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility bg-reserved-stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--usage-reserved) 0 4px,
+    transparent 4px 8px
+  );
+}

@@ -1,0 +1,12 @@
+[project]
+name = "haltwatch-demo-claude-agent"
+version = "0.0.0"
+description = "Haltwatch sample agent on the Claude Agent SDK: offline with a fake CLI, or --real with Claude"
+requires-python = ">=3.12"
+dependencies = ["haltwatch[claude-agent]", "claude-agent-sdk>=0.2.168"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+haltwatch = { path = "../../../packages/sdk", editable = true }

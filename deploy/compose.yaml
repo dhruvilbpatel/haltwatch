@@ -1,0 +1,101 @@
+# Haltwatch, self-hosted: the API with its dashboard, the background worker and Postgres.
+#
+#   1. Put this file and .env (copied from .env.example) in one folder; fill in .env.
+#   2. docker compose up -d --wait
+#   3. docker compose run --rm api haltwatch create-org --name "Acme" \
+#        --owner-email you@example.com --workspace "Main"
+#   4. Open http://localhost:8080 and sign in.
+#
+# Postgres runs in this stack by default (COMPOSE_PROFILES=bundled-db in .env). To use your own,
+# remove that line and set DATABASE_URL. Upgrade: change HALTWATCH_VERSION, then
+# docker compose pull && docker compose up -d --wait.
+name: haltwatch
+
+x-app: &app
+  image: ghcr.io/dhruvilbpatel/haltwatch:${HALTWATCH_VERSION:-latest}
+  env_file: .env
+  environment: &app-env
+    DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://haltwatch:${POSTGRES_PASSWORD:-}@postgres:5432/haltwatch}
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:18
+    profiles: [bundled-db]
+    environment:
+      POSTGRES_USER: haltwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: haltwatch
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U haltwatch -d haltwatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["haltwatch", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+
+  api:
+    <<: *app
+    command: ["haltwatch", "api"]
+    environment:
+      <<: *app-env
+      HALTWATCH_API_HOST: 0.0.0.0
+      HALTWATCH_API_PORT: "8080"
+      HALTWATCH_API_WORKERS: ${HALTWATCH_API_WORKERS:-2}
+    ports:
+      - "127.0.0.1:${HALTWATCH_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  worker:
+    <<: *app
+    command: ["haltwatch", "worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/haltwatch-worker.alive') < 60 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+volumes:
+  pgdata:

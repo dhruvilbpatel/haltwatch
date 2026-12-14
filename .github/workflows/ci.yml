@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:  # release.yml runs these checks before it publishes
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: haltwatch
+          POSTGRES_PASSWORD: haltwatch
+          POSTGRES_DB: haltwatch_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U haltwatch -d haltwatch_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://haltwatch:haltwatch@localhost:5432/haltwatch_test
+      TEST_DATABASE_URL: postgresql+asyncpg://haltwatch:haltwatch@localhost:5432/haltwatch_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.21"
+      - run: uv sync --all-packages --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy apps/server/src packages/sdk/src scripts/demo_timeline.py
+      - run: shellcheck demo.sh
+      - run: uv run pytest
+
+  demo-smoke:
+    runs-on: ubuntu-latest
+    env:
+      HALTWATCH_DEMO_PROJECT: haltwatch-accept-ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.21"
+      - run: ./demo.sh up --build --yes
+      - run: uv sync --all-packages --locked
+      - run: uv run python scripts/demo_timeline.py --only support,loop --minutes 3
+      - run: curl -fsS http://127.0.0.1:8180/ | grep -q '<div id="root"></div>'
+      - if: always()
+        run: docker compose -f deploy/demo/compose.yaml -p haltwatch-accept-ci logs --no-color
+      - if: always()
+        run: docker compose -f deploy/demo/compose.yaml -p haltwatch-accept-ci down -v
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/dashboard
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Entry bundle size
+        run: npm run size
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: haltwatch
+          POSTGRES_PASSWORD: haltwatch
+          POSTGRES_DB: haltwatch_e2e_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U haltwatch -d haltwatch_e2e_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      E2E_DATABASE_URL: postgresql+asyncpg://haltwatch:haltwatch@localhost:5432/haltwatch_e2e_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.21"
+      - run: uv sync --all-packages --locked
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+      - run: npm ci
+        working-directory: apps/dashboard
+      - run: npm run build
+        working-directory: apps/dashboard
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/dashboard
+      - run: npm run e2e
+        working-directory: apps/dashboard
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/dashboard/playwright-report
+            apps/dashboard/test-results
+
+  adapters:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - extra: langchain
+            sample: langgraph
+            sync: uv sync --all-packages --locked --extra langchain
+          - extra: pydantic-ai
+            sample: pydantic_ai
+            sync: uv sync --all-packages --locked --extra pydantic-ai
+          - extra: openai-agents
+            sample: openai_agents
+            sync: uv sync --all-packages --locked --extra openai-agents
+          - extra: google-adk
+            sample: google_adk
+            sync: uv sync --package haltwatch --locked --extra google-adk --group dev
+          - extra: crewai
+            sample: crewai
+            sync: uv sync --package haltwatch --locked --extra crewai --group dev
+          - extra: claude-agent
+            sample: claude_agent
+            sync: uv sync --all-packages --locked --extra claude-agent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.21"
+      - run: ${{ matrix.sync }}
+      - run: uv run --no-sync mypy packages/sdk/src
+      - run: uv run --no-sync pytest -q -W error packages/sdk/tests/adapters
+      - name: The sample runs offline
+        env:
+          HALTWATCH_API_KEY: ""
+        run: uv run --locked --project examples/demo-agents/${{ matrix.sample }} python examples/demo-agents/${{ matrix.sample }}/agent.py --scenario run

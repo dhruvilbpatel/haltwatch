@@ -1,0 +1,12 @@
+[project]
+name = "haltwatch-demo-crewai"
+version = "0.0.0"
+description = "Haltwatch sample agent on CrewAI: offline with a fake model, or --real with OpenAI"
+requires-python = ">=3.12"
+dependencies = ["haltwatch[crewai]", "crewai>=1.15.28"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+haltwatch = { path = "../../../packages/sdk", editable = true }

@@ -1,0 +1,12 @@
+# Build the server image from this checkout instead of pulling it (for contributors):
+#   docker compose -f deploy/compose.yaml -f deploy/compose.build.yaml up -d --build
+x-build: &build
+  image: haltwatch:dev
+  build:
+    context: ..
+    dockerfile: apps/server/Dockerfile
+
+services:
+  migrate: *build
+  api: *build
+  worker: *build

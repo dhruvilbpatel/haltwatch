@@ -1,0 +1,56 @@
+name: Adapters against the newest frameworks
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - extra: langchain
+            sample: langgraph
+            sync: uv sync --all-packages --locked --extra langchain
+            upgrade: langchain langchain-core langgraph
+          - extra: pydantic-ai
+            sample: pydantic_ai
+            sync: uv sync --all-packages --locked --extra pydantic-ai
+            upgrade: pydantic-ai-slim
+          - extra: openai-agents
+            sample: openai_agents
+            sync: uv sync --all-packages --locked --extra openai-agents
+            upgrade: openai-agents
+          - extra: google-adk
+            sample: google_adk
+            sync: uv sync --package haltwatch --locked --extra google-adk --group dev
+            upgrade: google-adk
+          - extra: crewai
+            sample: crewai
+            sync: uv sync --package haltwatch --locked --extra crewai --group dev
+            upgrade: crewai
+          - extra: claude-agent
+            sample: claude_agent
+            sync: uv sync --all-packages --locked --extra claude-agent
+            upgrade: claude-agent-sdk
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.21"
+      - run: ${{ matrix.sync }}
+      - run: uv pip install --upgrade ${{ matrix.upgrade }}
+      # fails on purpose when no framework package is installed
+      - run: uv pip list | grep -Ei "^(langchain|langchain-core|langgraph|pydantic-ai-slim|openai-agents|google-adk|crewai|claude-agent-sdk) "
+      - run: uv run --no-sync pytest -q packages/sdk/tests/adapters
+      - run: uv run --no-sync mypy packages/sdk/src
+      - name: The sample runs offline
+        env:
+          HALTWATCH_API_KEY: ""
+        run: uv run --no-sync python examples/demo-agents/${{ matrix.sample }}/agent.py --scenario run

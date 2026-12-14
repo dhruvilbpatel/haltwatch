@@ -1,0 +1,199 @@
+# The Haltwatch demo: its own Postgres, the server, and demo agents on fake models.
+# Run it with ./demo.sh up from the repo root (or: docker compose -f deploy/demo/compose.yaml
+# -p haltwatch-demo up --build). It has its own network and volumes and nothing external, so it
+# never touches another Haltwatch stack. Needs Docker Compose 2.24 or newer.
+name: haltwatch-demo
+
+# One service per image has the build section (migrate, support-langgraph): the others use the
+# image it builds, so a build runs once and a rebuild from cache keeps the same image.
+x-server: &server
+  image: ghcr.io/dhruvilbpatel/haltwatch:${HALTWATCH_VERSION:-latest}
+  env_file:
+    - path: demo.env
+    - path: .env
+      required: false
+
+x-agent: &agent
+  image: ghcr.io/dhruvilbpatel/haltwatch-demo-agents:${HALTWATCH_VERSION:-latest}
+  volumes:
+    - secrets:/demo-secrets:ro
+  depends_on:
+    seed:
+      condition: service_completed_successfully
+    api:
+      condition: service_healthy
+  # The repeating agents (--every) restart after a crash, but at most 3 times: a runner that
+  # exits 2 (no API key, or a sample that cannot run) stays exited instead of restarting
+  # forever. After a computer restart, ./demo.sh up brings them back.
+  restart: on-failure:3
+  deploy:
+    resources:
+      limits:
+        memory: 256m
+
+x-once: &once
+  <<: *agent
+  restart: "no"
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: haltwatch
+      POSTGRES_PASSWORD: haltwatch-demo
+      POSTGRES_DB: haltwatch
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U haltwatch -d haltwatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  migrate:
+    <<: *server
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    command: ["haltwatch", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    <<: *server
+    command: ["haltwatch", "demo-seed", "--secrets-dir", "/demo-secrets"]
+    environment:
+      HALTWATCH_DEMO_PUBLIC_URL: ${HALTWATCH_DEMO_PUBLIC_URL:-http://127.0.0.1:8180}
+    volumes:
+      - secrets:/demo-secrets
+    restart: "no"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    <<: *server
+    command: ["haltwatch", "api"]
+    environment:
+      HALTWATCH_API_HOST: 0.0.0.0
+      HALTWATCH_API_PORT: "8080"
+      HALTWATCH_API_WORKERS: 2
+    ports:
+      - "127.0.0.1:${HALTWATCH_DEMO_PORT:-8180}:8080"
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  worker:
+    <<: *server
+    command: ["haltwatch", "worker"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      # After the seed: `up --wait` then counts the seed's exit 0 as done, not as a failure
+      # (without a dependent, Compose v5.6 failed `up --wait` with "seed exited (0)").
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/haltwatch-worker.alive') < 60 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  # The demo agents. Each runs one sample through deploy/demo/runner.py.
+  support-langgraph:
+    <<: *agent
+    build:
+      context: ../..
+      dockerfile: deploy/demo/agents.Dockerfile
+      args:
+        WITH_CREWAI: ${HALTWATCH_DEMO_WITH_CREWAI:-0}
+    command: ["python", "/demo/runner.py", "--sample", "langgraph", "--every", "20", "--",
+              "--scenario", "run", "--agent", "support-langgraph"]
+
+  support-pydantic:
+    <<: *agent
+    command: ["python", "/demo/runner.py", "--sample", "pydantic_ai", "--every", "30", "--",
+              "--scenario", "run", "--agent", "support-pydantic"]
+
+  support-claude:
+    <<: *agent
+    command: ["python", "/demo/runner.py", "--sample", "claude_agent", "--every", "45", "--",
+              "--scenario", "run", "--agent", "support-claude"]
+
+  mailer-openai:
+    <<: *agent
+    command: ["python", "/demo/runner.py", "--sample", "openai_agents", "--every", "180", "--",
+              "--scenario", "approval", "--agent", "mailer-openai"]
+
+  budget-adk:
+    <<: *agent
+    command: ["python", "/demo/runner.py", "--sample", "google_adk", "--every", "120", "--",
+              "--scenario", "budget", "--agent", "budget-adk"]
+
+  # 7 s between calls: the SDK learns of the pause at its next control poll (every 5 s), so
+  # a shorter sleep lets calls 6, 7... through before the loop pause lands.
+  looper:
+    <<: *once
+    command: ["python", "/demo/runner.py", "--sample", "plain_python:looper", "--",
+              "--agent", "looper", "--sleep", "7"]
+
+  heartbeat-dead:
+    <<: *once
+    command: ["python", "/demo/runner.py", "--sample", "plain_python:looper", "--kill-after", "60",
+              "--", "--forever", "--agent", "heartbeat-dead"]
+
+  stuck:
+    <<: *once
+    command: ["python", "/demo/runner.py", "--sample", "plain_python:sleeper", "--",
+              "--agent", "stuck"]
+
+  # The video agent: only on demand, with ./demo.sh run video.
+  runaway:
+    <<: *once
+    profiles: [video]
+    command: ["python", "/demo/runner.py", "--sample", "plain_python:spender", "--",
+              "--agent", "runaway", "--calls", "100000", "--sleep", "0.5"]
+
+  # A sixth framework: only with ./demo.sh up --all (its environment is large).
+  support-crewai:
+    <<: *agent
+    profiles: [all]
+    command: ["python", "/demo/runner.py", "--sample", "crewai", "--every", "60", "--",
+              "--scenario", "run", "--agent", "support-crewai"]
+
+volumes:
+  pgdata:
+  secrets:

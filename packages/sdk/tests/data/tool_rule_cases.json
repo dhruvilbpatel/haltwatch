@@ -1,0 +1,19 @@
+[
+  {"name": "no rules", "patterns": [], "tool": "send_email", "expect": null},
+  {"name": "exact", "patterns": ["send_email"], "tool": "send_email", "expect": 0},
+  {"name": "exact is case-sensitive", "patterns": ["Send_Email"], "tool": "send_email", "expect": null},
+  {"name": "star matches all", "patterns": ["*"], "tool": "anything.at/all", "expect": 0},
+  {"name": "star matches empty", "patterns": ["send_*"], "tool": "send_", "expect": 0},
+  {"name": "prefix glob", "patterns": ["send_*"], "tool": "send_sms", "expect": 0},
+  {"name": "glob does not match other", "patterns": ["send_*"], "tool": "resend_sms", "expect": null},
+  {"name": "suffix glob", "patterns": ["*_email"], "tool": "draft_email", "expect": 0},
+  {"name": "middle glob", "patterns": ["db.*.delete"], "tool": "db.users.delete", "expect": 0},
+  {"name": "exact beats glob", "patterns": ["send_*", "send_email"], "tool": "send_email", "expect": 1},
+  {"name": "exact beats longer glob", "patterns": ["send_email*", "send_email"], "tool": "send_email", "expect": 1},
+  {"name": "more literals win", "patterns": ["*", "send_*", "send_e*"], "tool": "send_email", "expect": 2},
+  {"name": "tie goes to the first created", "patterns": ["a*c", "*bc"], "tool": "abc", "expect": 0},
+  {"name": "tie the other way round", "patterns": ["*bc", "a*c"], "tool": "abc", "expect": 0},
+  {"name": "dots are literal", "patterns": ["a.c"], "tool": "abc", "expect": null},
+  {"name": "two stars", "patterns": ["*mail*"], "tool": "gmail_send", "expect": 0},
+  {"name": "unmatched glob ignored", "patterns": ["x*", "*"], "tool": "send", "expect": 1}
+]

@@ -1,0 +1,62 @@
+[project]
+name = "haltwatch-workspace"
+version = "0.0.0"
+description = "Haltwatch monorepo: server, Python SDK, dashboard and demo agents"
+requires-python = ">=3.12"
+
+[tool.uv]
+package = false
+conflicts = [
+    [{ package = "haltwatch", extra = "crewai" }, { package = "haltwatch", extra = "openai-agents" }],
+    [{ package = "haltwatch", extra = "crewai" }, { package = "haltwatch-server" }],
+    [{ package = "haltwatch", extra = "google-adk" }, { package = "haltwatch-server" }],
+]
+
+[tool.uv.workspace]
+members = ["apps/server", "packages/sdk"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pyyaml>=6.0.3",
+    "ruff>=0.16.10",
+    "types-croniter>=6.0.0",
+    "types-protobuf>=7.35.1.20260906",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/server/tests", "packages/sdk/tests"]
+pythonpath = ["apps/server/tests", "packages/sdk/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "acceptance: checks against a running acceptance stack (scripts/acceptance/fresh_install.py)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = [
+    "apps/server/src", "apps/server/tests", "packages/sdk/src", "packages/sdk/tests",
+    "tests/acceptance",
+]
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["asyncpg.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["langchain.*", "langchain_core.*", "langgraph.*", "pydantic_ai.*", "agents.*",
+    "google.adk.*", "google.genai.*", "crewai.*", "claude_agent_sdk.*"]
+ignore_missing_imports = true

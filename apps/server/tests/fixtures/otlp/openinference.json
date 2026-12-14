@@ -1,0 +1,57 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [{"key": "service.name", "value": {"stringValue": "oi-agent"}}]
+      },
+      "scopeSpans": [
+        {
+          "scope": {"name": "openinference.instrumentation.langchain"},
+          "spans": [
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b7",
+              "name": "AgentExecutor",
+              "startTimeUnixNano": "1760000200000000000",
+              "endTimeUnixNano": "1760000203000000000",
+              "attributes": [
+                {"key": "openinference.span.kind", "value": {"stringValue": "CHAIN"}},
+                {"key": "input.value", "value": {"stringValue": "what is my balance?"}}
+              ]
+            },
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b8",
+              "parentSpanId": "00f067aa0ba902b7",
+              "name": "ChatOpenAI",
+              "startTimeUnixNano": "1760000200100000000",
+              "endTimeUnixNano": "1760000201100000000",
+              "attributes": [
+                {"key": "openinference.span.kind", "value": {"stringValue": "LLM"}},
+                {"key": "llm.provider", "value": {"stringValue": "openai"}},
+                {"key": "llm.model_name", "value": {"stringValue": "gpt-4o-mini"}},
+                {"key": "llm.token_count.prompt", "value": {"intValue": "80"}},
+                {"key": "llm.token_count.completion", "value": {"intValue": "20"}},
+                {"key": "llm.input_messages.0.message.content", "value": {"stringValue": "what is my balance?"}},
+                {"key": "output.value", "value": {"stringValue": "Let me check."}}
+              ]
+            },
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b9",
+              "parentSpanId": "00f067aa0ba902b7",
+              "name": "lookup",
+              "startTimeUnixNano": "1760000201200000000",
+              "endTimeUnixNano": "1760000201300000000",
+              "attributes": [
+                {"key": "openinference.span.kind", "value": {"stringValue": "TOOL"}},
+                {"key": "tool.name", "value": {"stringValue": "lookup"}},
+                {"key": "input.value", "value": {"stringValue": "{\"id\": 7}"}}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

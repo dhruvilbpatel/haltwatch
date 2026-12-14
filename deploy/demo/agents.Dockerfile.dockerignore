@@ -1,0 +1,14 @@
+# The agents image's build context is the repo root; it only needs these paths.
+# (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile instead of the root one.)
+*
+!packages/sdk
+!examples/demo-agents
+!deploy/demo/runner.py
+packages/sdk/tests
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.env
+**/.env.*

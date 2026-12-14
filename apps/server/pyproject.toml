@@ -1,0 +1,32 @@
+[project]
+name = "haltwatch-server"
+version = "0.1.0"
+description = "Haltwatch API service and worker"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Dhruvil Patel" }]
+dependencies = [
+    "alembic>=1.20.0",
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.143.0",
+    "httpx>=0.28.1",
+    "opentelemetry-proto>=1.45.1",
+    "protobuf>=7.36.2",
+    "pydantic[email]>=2.13.5",
+    "pydantic-settings>=2.15.0",
+    "python-telegram-bot>=22.8",
+    "sqlalchemy[asyncio]>=2.1.4",
+    "sse-starlette>=3.5.0",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.54.0",
+    "tzdata>=2026.5",
+    "croniter>=6.0.0",
+]
+
+[project.scripts]
+haltwatch = "haltwatch_server.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13"]
+build-backend = "uv_build"
