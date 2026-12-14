@@ -17,7 +17,8 @@ haltwatch.init(agent="support-bot")  # reads HALTWATCH_URL and HALTWATCH_API_KEY
 ```
 
 `HALTWATCH_URL` defaults to `http://localhost:8080`, a Haltwatch server you run yourself with
-Docker. Setup, framework recipes and the server are in the
+Docker. Setup, framework recipes and the API reference are in the
+[documentation](https://dhruvilbpatel.github.io/haltwatch/); the server is in the
 [main repository](https://github.com/dhruvilbpatel/haltwatch).
 
 MIT licensed.

@@ -1,0 +1,169 @@
+site_name: Haltwatch
+site_description: Budgets, health checks and approvals for AI agents, whatever they're built with.
+site_url: https://dhruvilbpatel.github.io/haltwatch/
+site_author: Dhruvil Patel
+repo_url: https://github.com/dhruvilbpatel/haltwatch
+repo_name: dhruvilbpatel/haltwatch
+edit_uri: edit/master/docs-site/
+copyright: Copyright &copy; 2026 Dhruvil Patel. MIT licence.
+
+# docs/ is kept for local notes and is git-ignored, so the site lives in docs-site/.
+docs_dir: docs-site
+exclude_docs: |
+  requirements.txt
+strict: true
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/octagon-outline
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep orange
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.action.edit
+    - toc.follow
+
+nav:
+  - Home: index.md
+  - Get started:
+      - getting-started/index.md
+      - Try the demo: getting-started/demo.md
+      - Quickstart: getting-started/quickstart.md
+      - Core concepts: getting-started/concepts.md
+  - Integrate:
+      - integrate/index.md
+      - Python SDK: integrate/python-sdk.md
+      - Recording model calls: integrate/model-calls.md
+      - Handling stops: integrate/handling-stops.md
+      - Frameworks:
+          - integrate/frameworks/index.md
+          - LangChain / LangGraph: integrate/frameworks/langchain.md
+          - Pydantic AI: integrate/frameworks/pydantic-ai.md
+          - OpenAI Agents SDK: integrate/frameworks/openai-agents.md
+          - Google ADK: integrate/frameworks/google-adk.md
+          - CrewAI: integrate/frameworks/crewai.md
+          - Claude Agent SDK: integrate/frameworks/claude-agent.md
+      - OpenTelemetry only: integrate/opentelemetry.md
+      - Production checklist: integrate/production.md
+  - Guides:
+      - guides/index.md
+      - Budgets: guides/budgets.md
+      - Pause, resume and kill: guides/control.md
+      - Health checks: guides/health-checks.md
+      - Tool rules and approvals: guides/tool-rules.md
+      - Telegram alerts: guides/telegram.md
+      - Failure modes: guides/failure-modes.md
+  - Self-host:
+      - self-hosting/index.md
+      - Install with Docker: self-hosting/docker.md
+      - HTTPS and reverse proxy: self-hosting/https.md
+      - Configuration: self-hosting/configuration.md
+      - Upgrade, back up, restore: self-hosting/operations.md
+  - Reference:
+      - reference/index.md
+      - SDK API: reference/sdk.md
+      - Exceptions: reference/exceptions.md
+      - Adapters API: reference/adapters.md
+      - Environment variables: reference/environment.md
+      - Server CLI: reference/cli.md
+      - Limits: reference/limits.md
+  - Project:
+      - project/index.md
+      - Architecture: project/architecture.md
+      - Security: project/security.md
+      - Troubleshooting: project/troubleshooting.md
+      - FAQ: project/faq.md
+      - Contributing: project/contributing.md
+      - Changelog: project/changelog.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [packages/sdk/src]
+          options:
+            show_source: false
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            show_signature_annotations: true
+            separate_signature: true
+            signature_crossrefs: true
+            merge_init_into_class: true
+            docstring_style: null
+            members_order: source
+            filters: ["!^_"]
+            heading_level: 2
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/dhruvilbpatel/haltwatch
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/haltwatch/
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/dhruvilbpatel/

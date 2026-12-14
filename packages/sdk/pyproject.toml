@@ -23,6 +23,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/dhruvilbpatel/haltwatch"
+Documentation = "https://dhruvilbpatel.github.io/haltwatch/"
 Repository = "https://github.com/dhruvilbpatel/haltwatch"
 Issues = "https://github.com/dhruvilbpatel/haltwatch/issues"
 

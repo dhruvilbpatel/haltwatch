@@ -1,0 +1,5 @@
+# Build the documentation site: pip install -r docs-site/requirements.txt
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+mkdocstrings-python==2.0.11
+ruff==0.16.10

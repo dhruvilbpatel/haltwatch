@@ -28,6 +28,9 @@ node_modules/
 docs/
 .superpowers/
 
+# The built documentation site (mkdocs build)
+site/
+
 # Playwright
 test-results/
 playwright-report/
