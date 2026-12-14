@@ -9,7 +9,7 @@ budget, notices when an agent dies or loops, and asks a person before a risky to
 Self-hosted: one Docker Compose file, with Postgres included.
 
 [![CI](https://github.com/dhruvilbpatel/haltwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruvilbpatel/haltwatch/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-dhruvilbpatel.github.io%2Fhaltwatch-orange)](https://dhruvilbpatel.github.io/haltwatch/)
+[![Docs](https://img.shields.io/badge/docs-dhruvilbpatel.github.io%2Fhaltwatch-blue)](https://dhruvilbpatel.github.io/haltwatch/)
 [![PyPI](https://img.shields.io/pypi/v/haltwatch)](https://pypi.org/project/haltwatch/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)
