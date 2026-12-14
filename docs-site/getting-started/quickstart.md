@@ -75,10 +75,12 @@ Point it at your Haltwatch and give it the key:
 
     with haltwatch.run(trigger="manual"):
         with haltwatch.model_call(provider="openai", model="gpt-4o-mini") as call:
-            call.record(client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[{"role": "user", "content": "Find unpaid invoices"}],
-            ))
+            call.record(
+                client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[{"role": "user", "content": "Find unpaid invoices"}],
+                )
+            )
         search("unpaid invoices")
     ```
 

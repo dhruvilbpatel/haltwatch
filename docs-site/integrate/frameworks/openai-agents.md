@@ -22,7 +22,7 @@ async def main() -> None:
         result = await Runner.run(agent, "Where is order A1?", hooks=HaltwatchHooks())
         print(result.final_output)
     except Exception as error:
-        stop = haltwatch.stopped_by(error)   # a stop at a tool arrives wrapped in UserError
+        stop = haltwatch.stopped_by(error)  # a stop at a tool arrives wrapped in UserError
         if stop is None:
             raise
         print(f"stopped: {stop}")

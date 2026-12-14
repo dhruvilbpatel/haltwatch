@@ -27,6 +27,7 @@ Turn on the SDK's logs to see what it is doing:
 
 ```python
 import logging
+
 logging.getLogger("haltwatch").setLevel(logging.INFO)
 logging.basicConfig()
 ```

@@ -37,7 +37,9 @@ ones.
 
     ```python
     with haltwatch.model_call(provider="anthropic", model="claude-sonnet-4-5") as call:
-        call.record(client.messages.create(model="claude-sonnet-4-5", max_tokens=512, messages=messages))
+        call.record(
+            client.messages.create(model="claude-sonnet-4-5", max_tokens=512, messages=messages)
+        )
     ```
 
 === "LiteLLM"
@@ -66,7 +68,7 @@ with haltwatch.model_call(provider="mistral", model="mistral-large-latest") as c
         output_tokens=response.usage.completion_tokens,
         cached_input_tokens=None,
     )
-    call.set_model(response.model)   # optional: the model that actually answered
+    call.set_model(response.model)  # optional: the model that actually answered
 ```
 
 ## Streaming
@@ -77,7 +79,9 @@ for usage in the stream:
 ```python
 with haltwatch.model_call(provider="openai", model="gpt-4o-mini") as call:
     stream = client.chat.completions.create(
-        model="gpt-4o-mini", messages=messages, stream=True,
+        model="gpt-4o-mini",
+        messages=messages,
+        stream=True,
         stream_options={"include_usage": True},
     )
     for chunk in stream:

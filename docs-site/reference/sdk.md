@@ -6,7 +6,7 @@ generated from the SDK's source code.
 ```python
 import haltwatch
 
-haltwatch.__version__   # "0.1.0"
+haltwatch.__version__  # "0.1.0"
 ```
 
 ## Setup

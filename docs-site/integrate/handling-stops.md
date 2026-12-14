@@ -33,7 +33,7 @@ inside the run, the run carries on:
 ```python
 try:
     send_email("client@acme.com", "Invoice overdue", body)
-except haltwatch.ToolDenied as denied:   # catch it before HaltwatchStop
+except haltwatch.ToolDenied as denied:  # catch it before HaltwatchStop
     log.info("not sent: %s", denied)
 ```
 

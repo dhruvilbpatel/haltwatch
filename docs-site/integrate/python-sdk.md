@@ -44,11 +44,11 @@ does any work. The other options:
 ```python
 haltwatch.init(
     agent="invoice-bot",
-    url="https://haltwatch.example.com",   # instead of HALTWATCH_URL
-    api_key="hwk_...",                     # instead of HALTWATCH_API_KEY
-    on_pause="hold",                        # or "raise": see Pause, resume and kill
-    pause_timeout=1800.0,                   # seconds a paused call waits before AgentPaused
-    failure_mode="fail_closed",             # a hint until the dashboard's mode is known
+    url="https://haltwatch.example.com",  # instead of HALTWATCH_URL
+    api_key="hwk_...",  # instead of HALTWATCH_API_KEY
+    on_pause="hold",  # or "raise": see Pause, resume and kill
+    pause_timeout=1800.0,  # seconds a paused call waits before AgentPaused
+    failure_mode="fail_closed",  # a hint until the dashboard's mode is known
 )
 ```
 
@@ -95,7 +95,7 @@ tool rules, approvals, pause and kill, loops.
 def search(query: str) -> list[str]: ...
 
 
-@haltwatch.tool(name="crm.lookup")          # the name rules match against
+@haltwatch.tool(name="crm.lookup")  # the name rules match against
 async def lookup(customer_id: str) -> dict: ...
 
 
@@ -103,7 +103,7 @@ async def lookup(customer_id: str) -> dict: ...
 def send_email(to: str, subject: str, body: str) -> str: ...
 
 
-@haltwatch.tool(summary=False)              # approvers see no arguments at all
+@haltwatch.tool(summary=False)  # approvers see no arguments at all
 def rotate_keys(vault: str) -> None: ...
 ```
 
@@ -153,7 +153,9 @@ def nightly() -> None:
             )
             call.record(reply)
         try:
-            send_reminder("billing@acme.com", f"Reminder: {invoice}", reply.choices[0].message.content)
+            send_reminder(
+                "billing@acme.com", f"Reminder: {invoice}", reply.choices[0].message.content
+            )
         except haltwatch.ToolDenied as denied:
             print(f"not sent: {denied}")
 

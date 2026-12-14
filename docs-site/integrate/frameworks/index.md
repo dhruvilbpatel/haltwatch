@@ -41,7 +41,7 @@ pip install "haltwatch[langchain]"   # or langgraph (the same thing), pydantic-a
     ```python
     summaries = {
         "send_email": lambda to, subject, **_: f"Email to {to}: {subject}",
-        "charge_card": False,   # share no arguments
+        "charge_card": False,  # share no arguments
     }
     ```
 

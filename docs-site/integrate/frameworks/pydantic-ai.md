@@ -37,7 +37,9 @@ except haltwatch.HaltwatchStop as stop:
 ## Summaries
 
 ```python
-HaltwatchCapability(summaries={"refund": lambda order_id, amount, **_: f"Refund {amount} on {order_id}"})
+HaltwatchCapability(
+    summaries={"refund": lambda order_id, amount, **_: f"Refund {amount} on {order_id}"}
+)
 ```
 
 See the [adapter API](../../reference/adapters.md#pydantic-ai).

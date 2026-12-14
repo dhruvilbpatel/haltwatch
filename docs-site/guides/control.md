@@ -17,9 +17,9 @@ cleanly. See [Handling stops](../integrate/handling-stops.md).
 ## Hold or raise?
 
 ```python
-haltwatch.init(agent="nightly-batch")                      # hold: wait for a resume
-haltwatch.init(agent="chat-api", on_pause="raise")         # raise AgentPaused at once
-haltwatch.init(agent="worker", pause_timeout=300)           # hold up to 5 minutes
+haltwatch.init(agent="nightly-batch")  # hold: wait for a resume
+haltwatch.init(agent="chat-api", on_pause="raise")  # raise AgentPaused at once
+haltwatch.init(agent="worker", pause_timeout=300)  # hold up to 5 minutes
 ```
 
 Holding suits background jobs: a pause becomes "wait here until someone looks". Raising suits
