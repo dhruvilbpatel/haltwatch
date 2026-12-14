@@ -26,6 +26,10 @@ Self-hosted: one Docker Compose file, with Postgres included.
 
 ![The agents list](assets/readme/agents.png)
 
+> **📖 Full documentation: [dhruvilbpatel.github.io/haltwatch](https://dhruvilbpatel.github.io/haltwatch/)**
+>
+> Quickstart, a guide for each framework, self-hosting, and the SDK API reference.
+
 ## Why Haltwatch
 
 An agent that loops on a paid model, or waits forever on a dead tool, costs money before
@@ -44,6 +48,8 @@ model and tool call, so the limit holds.
 
 ## Contents
 
+This README is the short version. The [documentation](https://dhruvilbpatel.github.io/haltwatch/) has the full guides.
+
 - [Try the demo](#try-the-demo)
 - [Self-host with Docker](#self-host-with-docker)
 - [Connect an agent](#connect-an-agent)
@@ -55,10 +61,13 @@ model and tool call, so the limit holds.
 - [Configuration](#configuration)
 - [Limits](#limits)
 - [Security notes](#security-notes)
+- [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Licence](#licence)
 
 ## Try the demo
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/getting-started/demo/)
 
 Eight sample agents on fake models (no API keys, no cost) run against a local Haltwatch, so
 you can see loops, budget stops, approvals and dead agents within a few minutes. The dashboard
@@ -100,6 +109,8 @@ A tool call waiting for a person to approve it:
 ![An approval waiting for an answer](assets/readme/approval.png)
 
 ## Self-host with Docker
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/self-hosting/docker/)
 
 Haltwatch runs as three containers from one image (`ghcr.io/dhruvilbpatel/haltwatch`, for
 linux/amd64 and linux/arm64): a one-shot `migrate`, the `api` (which also serves the
@@ -161,6 +172,8 @@ To build the image from source instead, from a clone:
 
 ## Connect an agent
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/getting-started/quickstart/)
+
 Create an API key for a workspace in the dashboard (**Settings → API keys**), then connect
 the agent in one of the two ways below.
 
@@ -168,6 +181,8 @@ Haltwatch stores what happened (names, tokens, cost, timing, status). Known prom
 attributes are removed from spans when they arrive.
 
 ### With the Python SDK
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/integrate/python-sdk/)
 
 Install the SDK (Python 3.12 or newer; its only dependency is `httpx`):
 
@@ -216,6 +231,8 @@ Limitations: generator functions are not traced, and in multiprocessing children
 
 ### With OpenTelemetry only
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/integrate/opentelemetry/)
+
 Any exporter that speaks OTLP/HTTP works, with GenAI semantic-convention attributes:
 
 ```bash
@@ -230,6 +247,8 @@ agent. Each trace becomes a run. Haltwatch records these agents' runs, tokens an
 can't pause them, stop them or ask for approvals: that needs the SDK.
 
 ## How it works
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/project/architecture/)
 
 ```mermaid
 flowchart LR
@@ -256,6 +275,8 @@ missed schedules, and sends Telegram alerts. The dashboard is served by the API.
 [ARCHITECTURE.md](ARCHITECTURE.md) covers the design in depth.
 
 ## Framework support
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/integrate/frameworks/)
 
 Every adapter goes through the same SDK gate as plain Python: pause, resume and kill, budget
 leases, tool rules, approvals, loop fingerprints and the failure mode. Where a framework
@@ -521,6 +542,8 @@ Set `ANTHROPIC_API_KEY` (add it to `.env` in your editor). For a long-lived sess
 
 ## Budgets and control
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/guides/budgets/)
+
 Set budgets per run, day or month, for a whole workspace or one agent, on the **Budgets** page.
 Haltwatch checks them before each model call:
 
@@ -559,6 +582,8 @@ How fast a lease comes back is under [Limits](#limits).
 
 ## Health checks
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/guides/health-checks/)
+
 Haltwatch watches every agent and opens an incident when something looks wrong:
 
 - **Dead:** an always-on agent stops checking in for longer than its dead-after time
@@ -581,6 +606,8 @@ stay open until you resolve them.
 
 ### Telegram alerts
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/guides/telegram/)
+
 Haltwatch sends each workspace owner an alert on Telegram when an incident opens, with buttons
 that act on the agent: Resume and Kill when a budget or a loop paused it, Pause on budget
 alerts, Kill on a stuck run, and Acknowledge. Kill asks for confirmation. Messages are edited
@@ -594,6 +621,8 @@ as the incident changes, and a reply arrives when it recovers or someone else ac
 3. Choose which incident types reach you under **Alert preferences**.
 
 ## Tool rules and approvals
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/guides/tool-rules/)
 
 Give each SDK agent tool rules on its page under **Tool rules**: **Allow**, **Deny** or
 **Needs approval**, for a tool name or a pattern such as `send_*`. A call that needs approval
@@ -651,6 +680,8 @@ and the SDK uses `HALTWATCH_FAILURE_MODE` instead.
 
 ## Configuration
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/self-hosting/configuration/)
+
 **The server** reads its settings from `.env` next to `compose.yaml`;
 [`deploy/.env.example`](deploy/.env.example) lists and explains every one.
 
@@ -664,6 +695,8 @@ and the SDK uses `HALTWATCH_FAILURE_MODE` instead.
 | `HALTWATCH_FAILURE_MODE` | `fail_open` (default) or `fail_closed` when Haltwatch is unreachable |
 
 ## Limits
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/reference/limits/)
 
 What Haltwatch can't do yet, or does differently from what you might expect:
 
@@ -700,6 +733,8 @@ What Haltwatch can't do yet, or does differently from what you might expect:
 
 ## Security notes
 
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/project/security/)
+
 - **API keys are stored hashed.** The full key is shown once, when you create it.
 - **Approval previews are redacted.** Values of secret-looking keys are masked and the
   preview is capped at about 1 KB; the stored preview is wiped 30 days after the decision.
@@ -707,7 +742,20 @@ What Haltwatch can't do yet, or does differently from what you might expect:
 - **Known prompt and output attributes are removed** from spans when they arrive, so
   Haltwatch keeps names, tokens, cost and timing, not the content of those attributes.
 
+## Documentation
+
+Everything above, in more depth, is at **[dhruvilbpatel.github.io/haltwatch](https://dhruvilbpatel.github.io/haltwatch/)**:
+
+- [Quickstart](https://dhruvilbpatel.github.io/haltwatch/getting-started/quickstart/): from an empty machine to a guarded agent
+- [Python SDK](https://dhruvilbpatel.github.io/haltwatch/integrate/python-sdk/) and [handling stops](https://dhruvilbpatel.github.io/haltwatch/integrate/handling-stops/)
+- [Frameworks](https://dhruvilbpatel.github.io/haltwatch/integrate/frameworks/): LangChain / LangGraph, Pydantic AI, OpenAI Agents SDK, Google ADK, CrewAI, Claude Agent SDK
+- [Self-hosting](https://dhruvilbpatel.github.io/haltwatch/self-hosting/): Docker, HTTPS, configuration, backups
+- [SDK API reference](https://dhruvilbpatel.github.io/haltwatch/reference/sdk/), generated from the code
+- [Troubleshooting](https://dhruvilbpatel.github.io/haltwatch/project/troubleshooting/) and [FAQ](https://dhruvilbpatel.github.io/haltwatch/project/faq/)
+
 ## Contributing
+
+📖 [Full guide in the docs](https://dhruvilbpatel.github.io/haltwatch/project/contributing/)
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
 development setup and the checks a pull request must pass. To report a vulnerability, see
