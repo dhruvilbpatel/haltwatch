@@ -4,6 +4,8 @@
 
 **Budgets, health checks and approvals for AI agents, whatever they're built with.**
 
+![Haltwatch catching a loop, stopping a run at its budget and waiting for approval](assets/readme/demo.gif)
+
 Haltwatch sits between your agents and their spend. It stops a run before it passes its
 budget, notices when an agent dies or loops, and asks a person before a risky tool runs.
 Self-hosted: one Docker Compose file, with Postgres included.
