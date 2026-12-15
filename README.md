@@ -15,6 +15,7 @@ Self-hosted: one Docker Compose file, with Postgres included.
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)
 ![Status](https://img.shields.io/badge/status-pre--1.0-orange)
 
+**[▶ Watch the launch video](https://www.youtube.com/watch?v=QMqWI3kG0wg)** ·
 **[Documentation](https://dhruvilbpatel.github.io/haltwatch/)** ·
 [Try the demo](#try-the-demo) ·
 [Self-host](#self-host-with-docker) ·
